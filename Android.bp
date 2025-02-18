@@ -1,13 +1,13 @@
 package {
     default_applicable_licenses: [
-        "packages_apps_Contacts_license",
+        "watch_packages_apps_Contacts_license",
         "Android-Apache-2.0",
     ],
 }
 
 // See: http://go/android-license-faq
 license {
-    name: "packages_apps_Contacts_license",
+    name: "watch_packages_apps_Contacts_license",
     package_name: "Android Contacts App",
     visibility: [":__subpackages__"],
     license_kinds: [
@@ -21,7 +21,7 @@ license {
 }
 
 android_app {
-    name: "Contacts",
+    name: "WatchContacts",
 
     srcs: [
         "src/**/*.java",
@@ -57,4 +57,6 @@ android_app {
 
     sdk_version: "system_current",
     min_sdk_version: "21",
+
+    overrides: ["Contacts"],
 }

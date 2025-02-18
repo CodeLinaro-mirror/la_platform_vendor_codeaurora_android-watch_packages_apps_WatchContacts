@@ -1,18 +1,18 @@
 package {
     // See: http://go/android-license-faq
     // A large-scale-change added 'default_applicable_licenses' to import
-    // all of the 'license_kinds' from "packages_apps_Contacts_license"
+    // all of the 'license_kinds' from "watch_packages_apps_Contacts_license"
     // to get the below license kinds:
     //   SPDX-license-identifier-Apache-2.0
     //   SPDX-license-identifier-CC-BY
     default_applicable_licenses: [
-        "packages_apps_Contacts_license",
+        "watch_packages_apps_Contacts_license",
         "Android-Apache-2.0",
     ],
 }
 
 android_test {
-    name: "ContactsTests",
+    name: "WatchContactsTests",
 
     certificate: "shared",
 
@@ -39,4 +39,6 @@ android_test {
     ],
 
     test_suites: ["general-tests"],
+
+    overrides: ["ContactsTests"],
 }
