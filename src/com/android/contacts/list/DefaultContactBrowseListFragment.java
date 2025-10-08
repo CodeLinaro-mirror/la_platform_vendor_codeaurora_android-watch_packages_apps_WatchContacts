@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 package com.android.contacts.list;
 
@@ -59,6 +63,13 @@ import android.widget.Toast;
 import com.android.contacts.ContactSaveService;
 import com.android.contacts.Experiments;
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Showing empty contact view and
+// it's corresponding menu items, adding Settings and Create new contact
+// menu items in contacts list.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Showing empty contact view and
+// it's corresponding menu items, adding Settings and Create new contact
+// menu items in contacts list.
 import com.android.contacts.activities.ActionBarAdapter;
 import com.android.contacts.activities.PeopleActivity;
 import com.android.contacts.compat.CompatUtils;
@@ -128,6 +139,16 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
     private boolean mOptionsMenuContactsAvailable;
 
     private boolean mCanSetActionBar = false;
+
+    // QTI_BEGIN: 2025-09-11 For round watch - flag to check whther empty
+    // view is shown.
+    private boolean mIsContactsListEmpty = false;
+    // QTI_END: 2025-09-11 For round watch - flag to check whther empty
+    // view is shown.
+
+    //QTI_BEGIN: 2025-09-16 Initialize round watch variable
+    private boolean mIsRoundWatch;
+    //QTI_END: 2025-09-16 Initialize round watch variable
 
     /**
      * If {@link #configureFragment()} is already called. Used to avoid calling it twice
@@ -252,6 +273,10 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
         setVisibleScrollbarEnabled(true);
         setDisplayDirectoryHeader(false);
         setHasOptionsMenu(true);
+
+        //QTI_BEGIN: 2025-09-16 Initialize SystemFeatures to support round watch
+        mIsRoundWatch = SystemFeatures.getInstance().isWatchScreenRound();
+        //QTI_END: 2025-09-16 Initialize SystemFeatures to support round watch
     }
 
     /**
@@ -370,6 +395,20 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
 
     // Show the view that's specified by id and hide the other two.
     private void makeViewVisible(View view) {
+        // QTI_BEGIN: 2025-09-11 For round watch - keep track when the
+        // contacts list is empty, this will be needed to show the
+        // corresponding menu items.
+        if (mIsRoundWatch) {
+            if (view == mEmptyHomeView) {
+                mIsContactsListEmpty = true;
+            } else {
+                mIsContactsListEmpty = false;
+            }
+        }
+        // QTI_END: 2025-09-11 For round watch - keep track when the
+        // contacts list is empty, this will be needed to show the
+        // corresponding menu items.
+
         mEmptyAccountView.setVisibility(view == mEmptyAccountView ? View.VISIBLE : View.GONE);
         mEmptyHomeView.setVisibility(view == mEmptyHomeView ? View.VISIBLE : View.GONE);
         mAccountFilterContainer.setVisibility(
@@ -993,10 +1032,23 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        if (!mContactsAvailable || mActivity.isInSecondLevel()) {
-            // If contacts aren't available or this fragment is not visible, hide all menu items.
-            return;
+        // QTI_BEGIN: 2025-09-11 For round watch - We should return from
+        // here only if we are in 2nd level otherwise we need to show the option
+        // menu even when contacts list is empty.
+        if (mIsRoundWatch) {
+            if (mActivity.isInSecondLevel()) {
+                return;
+            }
+        } else {
+            if (!mContactsAvailable || mActivity.isInSecondLevel()) {
+                // If contacts aren't available or this fragment is not visible, hide all menu items.
+                return;
+            }
         }
+        // QTI_END: 2025-09-11 For round watch - We should return from
+        // here only if we are in 2nd level otherwise we need to show the option
+        // menu even when contacts list is empty.
+
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.people_options, menu);
     }
@@ -1004,9 +1056,17 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
     @Override
     public void onPrepareOptionsMenu(Menu menu) {
         mOptionsMenuContactsAvailable = mContactsAvailable;
-        if (!mOptionsMenuContactsAvailable) {
-            return;
+        // QTI_BEGIN: 2025-09-11 For round watch - we always want to show
+        // the menu options for "Settings" and "Create new contact"
+        // when the contacts list is empty.
+        if (!mIsRoundWatch) {
+            if (!mOptionsMenuContactsAvailable) {
+                return;
+            }
         }
+        // QTI_END: 2025-09-11 For round watch - we always want to show
+        // the menu options for "Settings" and "Create new contact"
+        // when the contacts list is empty.
 
         final boolean isSearchOrSelectionMode = mActionBarAdapter.isSearchMode()
                 || mActionBarAdapter.isSelectionMode();
@@ -1017,6 +1077,29 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
         makeMenuItemVisible(menu, R.id.menu_share, showSelectedContactOptions);
         makeMenuItemVisible(menu, R.id.menu_delete, showSelectedContactOptions);
         makeMenuItemVisible(menu, R.id.menu_select_all, !isSearchOrSelectionMode);
+
+        // QTI_BEGIN: 2025-09-11 For round watch -  Changes related to
+        // "Search", "Settings", "Add contact" & "Select All" menu items.
+        if (mIsRoundWatch) {
+            // QTI_END: 2025-09-11 For round watch - Search menu item should not be shown.
+            makeMenuItemVisible(menu, R.id.menu_search, false);
+            //For round watch - Seetings option is moved from navigation drawer
+            //to options menu and we don't want to show that option when
+            //we are selction mode of contact list.
+            makeMenuItemVisible(menu, R.id.menu_settings, !isSearchOrSelectionMode);
+            //For round watch - Since we have removed FAB, we have added
+            //one option in overflow menu to create new contact and the
+            //visibility for that option need not be shown in selction mode of contact list.
+            makeMenuItemVisible(menu, R.id.menu_add_contact, !isSearchOrSelectionMode);
+            if (mIsContactsListEmpty) {
+                //For round watch - we need to show "Settings" & "Create
+                //new contact" when the list is empty.
+                makeMenuItemVisible(menu, R.id.menu_settings, true);
+                makeMenuItemVisible(menu, R.id.menu_add_contact, true);
+                makeMenuItemVisible(menu, R.id.menu_select_all, false);
+            }
+        }
+
         final boolean showLinkContactsOptions = mActionBarAdapter.isSelectionMode()
                 && getSelectedContactIds().size() > 1
                 && getSelectedContactIds().size() <= 9;
@@ -1092,6 +1175,14 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
             mActionBarAdapter.setSelectionMode(true);
             mActivity.invalidateOptionsMenu();
             setSelectedAll();
+        } else if (id == R.id.menu_settings){
+            //This menu item is created only for round watch, hence we
+            //are not adding round watch check here.
+            mActivity.onOpenSettings();
+        } else if (id == R.id.menu_add_contact){
+            //This menu item is created only for round watch, hence we
+            //are not adding round watch check here.
+            AccountFilterUtil.startEditorIntent(getContext(), mActivity.getIntent(), getFilter());
         }
         return super.onOptionsItemSelected(item);
     }

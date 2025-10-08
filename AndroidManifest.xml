@@ -12,6 +12,10 @@
      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
      See the License for the specific language governing permissions and
      limitations under the License.
+
+     Changes from Qualcomm Technologies, Inc. are provided under the following license:
+     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     SPDX-License-Identifier: BSD-3-Clause-Clear
 -->
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -590,6 +594,12 @@
                 <action android:name="android.intent.action.VIEW"/>
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.android.contacts.activities.roundwatch.RoundQuickContactActivity"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/RoundQuickContact" />
 
         <!-- Service that is exclusively for the Phone application that sends out a view
              notification. This service might be removed in future versions of the app.

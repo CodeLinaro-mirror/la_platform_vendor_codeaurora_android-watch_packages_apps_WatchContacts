@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.preference;
@@ -35,6 +39,9 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Don't show actionbar back button.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Don't show actionbar back button.
 import com.android.contacts.editor.SelectAccountDialogFragment;
 import com.android.contacts.interactions.ImportDialogFragment;
 import com.android.contacts.list.ProviderStatusWatcher;
@@ -68,11 +75,17 @@ public final class ContactsPreferenceActivity extends PreferenceActivity
         super.onCreate(savedInstanceState);
         mCompatDelegate.onCreate(savedInstanceState);
 
-
-        final ActionBar actionBar = mCompatDelegate.getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setDisplayOptions(ActionBar.DISPLAY_HOME_AS_UP, ActionBar.DISPLAY_HOME_AS_UP);
+        // QTI_BEGIN: 2025-09-11 For round watch - Settings screen
+        // should not show ActionBar Back/Up button.
+        if (!SystemFeatures.getInstance().isWatchScreenRound()) {
+            final ActionBar actionBar = mCompatDelegate.getSupportActionBar();
+            if (actionBar != null) {
+                actionBar.setDisplayOptions(ActionBar.DISPLAY_HOME_AS_UP,
+                    ActionBar.DISPLAY_HOME_AS_UP);
+            }
         }
+        // QTI_END: 2025-09-11 For round watch - Settings screen
+        // should not show ActionBar Back/Up button.
 
         mProviderStatusWatcher = ProviderStatusWatcher.getInstance(this);
 

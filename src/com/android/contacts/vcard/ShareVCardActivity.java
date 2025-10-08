@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 package com.android.contacts.vcard;
 
@@ -22,6 +26,11 @@ import androidx.core.content.FileProvider;
 import android.util.Log;
 
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Contacts will be exported to hard coded path in app
+// external storage.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Contacts will be exported to hard coded path in app
+// external storage.
 import com.android.contactsbind.FeedbackHelper;
 
 import java.io.File;
@@ -47,7 +56,12 @@ public class ShareVCardActivity extends ExportVCardActivity {
 
         clearExportFiles();
 
-        final File file = getLocalFile();
+        // QTI_BEGIN: 2025-09-11 For round watch - Contacts will be exported to hard coded path in
+        // app external storage.
+        final File file = SystemFeatures.getInstance().isWatchScreenRound() ?
+            getExternalStorageLocalFile() : getLocalFile();
+        // QTI_END: 2025-09-11 For round watch - Contacts will be exported to hard coded path in app
+
         try {
             file.createNewFile();
         } catch (IOException e) {
@@ -90,4 +104,16 @@ public class ShareVCardActivity extends ExportVCardActivity {
         final String localFilename = EXPORT_FILE_PREFIX + currentDateString + ".vcf";
         return new File(getCacheDir(), localFilename);
     }
+
+    // QTI_BEGIN: 2025-09-11 For round watch - Contacts will be exported to hard coded path in app
+    // external storage.
+    private File getExternalStorageLocalFile() {
+        final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
+        final String currentDateString = dateFormat.format(new Date()).toString();
+        final String localFilename = EXPORT_FILE_PREFIX + currentDateString + ".vcf";
+
+        return new File(getExternalFilesDir(null), localFilename);
+    }
+    // QTI_END: 2025-09-11 For round watch - Contacts will be exported to hard coded path in app
+    // external storage.
 }

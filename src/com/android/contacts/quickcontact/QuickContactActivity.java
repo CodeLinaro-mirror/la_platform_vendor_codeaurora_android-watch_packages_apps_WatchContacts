@@ -13,6 +13,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.quickcontact;
@@ -107,6 +111,10 @@ import com.android.contacts.DynamicShortcuts;
 import com.android.contacts.R;
 import com.android.contacts.ShortcutIntentBuilder;
 import com.android.contacts.ShortcutIntentBuilder.OnShortcutIntentCreatedListener;
+// QTI_BEGIN: 2025-09-11 For round watch - Redirect this activity to RoundQuickContactActivity.
+import com.android.contacts.SystemFeatures;
+import com.android.contacts.activities.roundwatch.RoundQuickContactActivity;
+// QTI_END: 2025-09-11 For round watch - Redirect this activity to RoundQuickContactActivity.
 import com.android.contacts.activities.ContactEditorActivity;
 import com.android.contacts.activities.ContactSelectionActivity;
 import com.android.contacts.activities.RequestPermissionsActivity;
@@ -617,6 +625,12 @@ public class QuickContactActivity extends ContactsActivity {
         Trace.beginSection("onCreate()");
         super.onCreate(savedInstanceState);
 
+        // QTI_BEGIN: 2025-09-11 For round watch - Redirect this activity to RoundQuickContactActivity.
+        if(SystemFeatures.getInstance().isWatchScreenRound()) {
+            launchRoundQuickContactActivityAndFinish();
+        }
+        // QTI_END: 2025-09-11 For round watch - Redirect this activity to RoundQuickContactActivity.
+
         if (RequestPermissionsActivity.startPermissionActivityIfNeeded(this)) {
             return;
         }
@@ -763,6 +777,15 @@ public class QuickContactActivity extends ContactsActivity {
 
         Trace.endSection();
     }
+
+    // QTI_BEGIN: 2025-09-11 For round watch - Redirect this activity to RoundQuickContactActivity.
+    private void launchRoundQuickContactActivityAndFinish(){
+        Intent intent = new Intent(this, RoundQuickContactActivity.class);
+        intent.setData(getIntent().getData());
+        startActivity(intent);
+        finish();
+    }
+    // QTI_END: 2025-09-11 For round watch - Redirect this activity to RoundQuickContactActivity.
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {

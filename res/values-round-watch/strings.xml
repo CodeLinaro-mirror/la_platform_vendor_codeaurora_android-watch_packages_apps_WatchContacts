@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+    SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+
+<resources>
+    <!-- Strings for View Contact Details -->
+    <string name="watch_view_contact_title">View Contact</string>
+    <string name="invalid_number">Invalid Phone Number</string>
+    <string name="permission_denied">Call Permission not granted</string>
+
+    <string name="share_contacts">Export to .vcf</string>
+    <string name="import_from_vcf_file">/storage/emulated/0/Android/data/com.android.contacts/files/phone_contacts.vcf</string>
+    <string name="import_failed_message">Failed to Import Contacts</string>
+
+</resources>

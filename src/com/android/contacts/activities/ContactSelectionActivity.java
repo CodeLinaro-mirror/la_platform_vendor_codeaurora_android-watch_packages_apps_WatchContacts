@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.activities;
@@ -39,6 +43,9 @@ import android.widget.Toast;
 
 import com.android.contacts.AppCompatContactsActivity;
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Removed Search menu item.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Removed Search menu item.
 import com.android.contacts.editor.EditorIntents;
 import com.android.contacts.list.ContactEntryListFragment;
 import com.android.contacts.list.ContactPickerFragment;
@@ -162,6 +169,11 @@ public class ContactSelectionActivity extends AppCompatContactsActivity implemen
                 && mRequest.getActionCode() != ContactsRequest.ACTION_PICK_EMAILS
                 && mRequest.getActionCode() != ContactsRequest.ACTION_PICK_PHONES
                 && !mRequest.isLegacyCompatibilityMode();
+        // QTI_BEGIN: 2025-09-11 For round watch - Search option is false.
+        if (SystemFeatures.getInstance().isWatchScreenRound()) {
+            mIsSearchSupported = false;
+        }
+        // QTI_END: 2025-09-11 For round watch - Search option is false.
         configureSearchMode();
     }
 
@@ -685,7 +697,14 @@ public class ContactSelectionActivity extends AppCompatContactsActivity implemen
         inflater.inflate(R.menu.search_menu, menu);
 
         final MenuItem searchItem = menu.findItem(R.id.menu_search);
-        searchItem.setVisible(!mIsSearchMode && mIsSearchSupported);
+
+        // QTI_BEGIN: 2025-09-11 For round watch - Removed Search menu item.
+        if (SystemFeatures.getInstance().isWatchScreenRound()) {
+            searchItem.setVisible(false);
+        } else {
+            searchItem.setVisible(!mIsSearchMode && mIsSearchSupported);
+        }
+        // QTI_END: 2025-09-11 For round watch - Removed Search menu item.
 
         final Drawable searchIcon = searchItem.getIcon();
         if (searchIcon != null) {

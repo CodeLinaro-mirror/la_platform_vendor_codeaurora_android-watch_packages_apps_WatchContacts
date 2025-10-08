@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.interactions;
@@ -59,6 +63,20 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Future;
 
+// QTI_BEGIN: 2025-09-11 For round watch -
+// 1. Removed option to import contacts from SIM
+// 2. Import from vcf file will import from hard coded path in app's external storage. It will not
+//    open DocumentsUI to choose vcf file.
+import android.net.Uri;
+import androidx.core.content.FileProvider;
+import com.android.contacts.SystemFeatures;
+import com.android.contacts.vcard.ImportVCardActivity;
+import java.io.File;
+// QTI_END: 2025-09-11 For round watch -
+// 1. Removed option to import contacts from SIM
+// 2. Import from vcf file will import from hard coded path in app's external storage. It will not
+//    open DocumentsUI to choose vcf file.
+
 /**
  * An dialog invoked to import/export contacts.
  */
@@ -71,6 +89,7 @@ public class ImportDialogFragment extends DialogFragment {
     public static final String EXTRA_SIM_ONLY = "extraSimOnly";
 
     public static final String EXTRA_SIM_CONTACT_COUNT_PREFIX = "simContactCount_";
+    private static final String IMPORT_CONTACTS_VCARD_FILEPATH = "phone_contacts.vcf";
 
     private boolean mSimOnly = false;
     private SimContactDao mSimDao;
@@ -209,7 +228,17 @@ public class ImportDialogFragment extends DialogFragment {
                 if (resId == R.string.import_from_sim) {
                     handleSimImportRequest(adapter.getItem(which).mSim);
                 } else if (resId == R.string.import_from_vcf_file) {
-                    handleImportRequest(resId, SimCard.NO_SUBSCRIPTION_ID);
+                    // QTI_BEGIN: 2025-09-11 For round watch - Import from vcf file will import from
+                    //  hard coded path in app's external storage. It will not open DocumentsUI to
+                    //  choose vcf file.
+                    if(SystemFeatures.getInstance().isWatchScreenRound()) {
+                        handleLocalPathImportRequest();
+                    } else {
+                        handleImportRequest(resId, SimCard.NO_SUBSCRIPTION_ID);
+                    }
+                    // QTI_END: 2025-09-11 For round watch - Import from vcf file will import from
+                    //  hard coded path in app's external storage. It will not open DocumentsUI to
+                    //  choose vcf file.
                 } else {
                     Log.e(TAG, "Unexpected resource: "
                             + getActivity().getResources().getResourceEntryName(resId));
@@ -249,7 +278,11 @@ public class ImportDialogFragment extends DialogFragment {
                     R.string.import_from_vcf_file));
         }
         if (!ImplicitIntentsUtil.checkIntentIfExists(getActivity(),
-                ImplicitIntentsUtil.getIntentForSimContactsManagement())) {
+                ImplicitIntentsUtil.getIntentForSimContactsManagement())
+                // QTI_BEGIN: 2025-09-11 For round watch- Removed option to import contacts from SIM
+                && !SystemFeatures.getInstance().isWatchScreenRound()
+                // QTI_END: 2025-09-11 For round watch- Removed option to import contacts from SIM
+            ) {
             final List<SimCard> sims = mSimDao.getSimCards();
 
             if (sims.size() == 1) {
@@ -269,6 +302,33 @@ public class ImportDialogFragment extends DialogFragment {
         startActivity(new Intent(getActivity(), SimImportActivity.class)
                 .putExtra(SimImportActivity.EXTRA_SUBSCRIPTION_ID, sim.getSubscriptionId()));
     }
+
+    // QTI_BEGIN: 2025-09-11 For round watch - Import from vcf file will import from hard coded path
+    // in app's external storage. It will not open DocumentsUI to choose vcf file.
+    private void handleLocalPathImportRequest() {
+        Intent importContactsIntent = new Intent(getContext(), ImportVCardActivity.class);
+        File file =
+            new File(getContext().getExternalFilesDir(null), IMPORT_CONTACTS_VCARD_FILEPATH);
+
+        if (file.exists()) {
+            Log.d(TAG, "Importing contacts from : " + file.getPath());
+            Uri uri =
+                FileProvider.getUriForFile(
+                    getContext(),
+                    getString(R.string.contacts_file_provider_authority),
+                    file
+                );
+            importContactsIntent.setData(uri);
+            startActivityForResult(importContactsIntent, 0);
+        } else {
+            Log.e(TAG, "Failed to Import from VCard");
+            Toast.makeText(getContext(),
+                    getString(R.string.import_failed_message),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+    // QTI_END: 2025-09-11 For round watch - Import from vcf file will import from hard coded path
+    // in app's external storage. It will not open DocumentsUI to choose vcf file.
 
     /**
      * Handle "import from SD".

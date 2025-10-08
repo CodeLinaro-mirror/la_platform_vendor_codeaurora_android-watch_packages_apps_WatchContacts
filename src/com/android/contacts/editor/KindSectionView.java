@@ -12,12 +12,21 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.editor;
 
 import android.content.Context;
 import android.database.Cursor;
+// QTI_BEGIN: 2025-09-11 For round watch - Import statement to remove email
+// support.
+import android.provider.ContactsContract.CommonDataKinds.Email;
+// QTI_END: 2025-09-11 For round watch - Import statement to remove email
+// support.
 import android.provider.ContactsContract.CommonDataKinds.Event;
 import android.provider.ContactsContract.CommonDataKinds.GroupMembership;
 import android.provider.ContactsContract.CommonDataKinds.Nickname;
@@ -31,6 +40,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Removed support for email,
+// phonetic name & group editor.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Removed support for email,
+// phonetic name & group editor.
 import com.android.contacts.model.RawContactDelta;
 import com.android.contacts.model.RawContactModifier;
 import com.android.contacts.model.ValuesDelta;
@@ -176,12 +190,20 @@ public class KindSectionView extends LinearLayout {
     private ViewGroup mEditors;
     private ImageView mIcon;
 
+    //QTI_BEGIN: 2025-09-16 Initialize round watch variable
+    private boolean mIsRoundWatch;
+    //QTI_END: 2025-09-16 Initialize round watch variable
+
     public KindSectionView(Context context) {
         this(context, /* attrs =*/ null);
     }
 
     public KindSectionView(Context context, AttributeSet attrs) {
         super(context, attrs);
+
+        //QTI_BEGIN: 2025-09-16 Initialize SystemFeatures to support round watch
+        mIsRoundWatch = SystemFeatures.getInstance().isWatchScreenRound();
+        //QTI_END: 2025-09-16 Initialize SystemFeatures to support round watch
     }
 
     @Override
@@ -416,7 +438,13 @@ public class KindSectionView extends LinearLayout {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         layoutParams.setMargins(0, 0, 0, 0);
         phoneticNameView.setLayoutParams(layoutParams);
-        mEditors.addView(phoneticNameView);
+
+        // QTI_BEGIN: 2025-09-11 For round watch - Don't add phonetic name.
+        if (!mIsRoundWatch) {
+            mEditors.addView(phoneticNameView);
+        }
+        // QTI_END: 2025-09-11 For round watch - Don't add phonetic name.
+
         // Display of phonetic name fields is controlled from settings preferences.
         mHideIfEmpty = new ContactsPreferences(getContext()).shouldHidePhoneticNamesIfEmpty();
     }
@@ -431,7 +459,11 @@ public class KindSectionView extends LinearLayout {
         // Correct start margin since there is a second icon in the group layout
         view.findViewById(R.id.kind_icon).setVisibility(View.GONE);
 
-        mEditors.addView(view);
+        // QTI_BEGIN: 2025-09-11 For round watch - Don't add group editor.
+        if (!mIsRoundWatch) {
+            mEditors.addView(view);
+        }
+        // QTI_END: 2025-09-11 For round watch - Don't add group editor.
     }
 
     private View addNonNameEditorView(RawContactDelta rawContactDelta, DataKind dataKind,
@@ -443,7 +475,17 @@ public class KindSectionView extends LinearLayout {
         if (view instanceof Editor) {
             final Editor editor = (Editor) view;
             editor.setLegacyField(mIsLegacyField);
-            editor.setDeletable(true);
+
+            // QTI_BEGIN: 2025-09-11 For round watch - Phone number should
+            // not be deletable.
+            if (mIsRoundWatch) {
+                editor.setDeletable(false);
+            } else {
+                editor.setDeletable(true);
+            }
+            // QTI_END: 2025-09-11 For round watch - Phone number should
+            // not be deletable.
+
             editor.setEditorListener(editorListener);
             editor.setValues(dataKind, valuesDelta, rawContactDelta, !dataKind.editable,
                     mViewIdGenerator);
@@ -464,6 +506,12 @@ public class KindSectionView extends LinearLayout {
                 mKindSectionData.getMimeType());
         final boolean isGroupKindSection = GroupMembership.CONTENT_ITEM_TYPE.equals(
                 mKindSectionData.getMimeType());
+        // QTI_BEGIN: 2025-09-11 For round watch - Check whether the mime
+        // type is Email. We will use this flag to remove the email field.
+        final boolean isEmailKindSection = Email.CONTENT_ITEM_TYPE.equals(
+                mKindSectionData.getMimeType());
+        // QTI_END: 2025-09-11 For round watch - Check whether the mime
+        // type is Email.
 
         if (isNameKindSection) {
             // The name kind section is always visible
@@ -497,9 +545,19 @@ public class KindSectionView extends LinearLayout {
                 setVisibility(GONE);
                 return;
             }
-            setVisibility(VISIBLE);
 
-            updateEmptyNonNameEditors(shouldAnimate);
+            // QTI_BEGIN: 2025-09-11 For round watch - Don't show email
+            // field.
+            if (mIsRoundWatch && isEmailKindSection) {
+                findViewById(R.id.kind_icon).setVisibility(View.GONE);
+                setVisibility(GONE);
+            } else {
+                setVisibility(VISIBLE);
+
+                updateEmptyNonNameEditors(shouldAnimate);
+            }
+            // QTI_END: 2025-09-11 For round watch - Don't show email
+            // field.
         }
     }
 

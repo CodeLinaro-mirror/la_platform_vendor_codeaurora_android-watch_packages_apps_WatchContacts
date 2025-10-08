@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.editor;
@@ -53,6 +57,11 @@ import android.widget.TextView;
 import com.android.contacts.editor.KindSectionView;
 import com.android.contacts.GeoUtil;
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Remove Account Info, More fields
+// from the editor and photo view.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Remove Account Info, More fields
+// from the editor and photo view.
 import com.android.contacts.compat.PhoneNumberUtilsCompat;
 import com.android.contacts.model.AccountTypeManager;
 import com.android.contacts.model.RawContactDelta;
@@ -231,12 +240,20 @@ public class RawContactEditorView extends LinearLayout implements View.OnClickLi
 
     private ValuesDelta mPhotoValuesDelta;
 
+    //QTI_BEGIN: 2025-09-16 Initialize round watch variable
+    private boolean mIsRoundWatch;
+    //QTI_END: 2025-09-16 Initialize round watch variable
+
     public RawContactEditorView(Context context) {
         super(context);
     }
 
     public RawContactEditorView(Context context, AttributeSet attrs) {
         super(context, attrs);
+
+        //QTI_BEGIN: 2025-09-16 Initialize SystemFeatures to support round watch
+        mIsRoundWatch = SystemFeatures.getInstance().isWatchScreenRound();
+        //QTI_END: 2025-09-16 Initialize SystemFeatures to support round watch
     }
 
     /**
@@ -514,7 +531,13 @@ public class RawContactEditorView extends LinearLayout implements View.OnClickLi
 
         // Setup the view
         addPhotoView();
-        setAccountInfo();
+
+        // QTI_BEGIN: 2025-09-11 For round watch - Don't show account info.
+        if (!mIsRoundWatch) {
+            setAccountInfo();
+        }
+        // QTI_END: 2025-09-11 For round watch - Don't show account info.
+
         if (isReadOnlyRawContact()) {
             // We're want to display the inputs fields for a single read only raw contact
             addReadOnlyRawContactEditorViews();
@@ -534,15 +557,26 @@ public class RawContactEditorView extends LinearLayout implements View.OnClickLi
 
     public void setAccounts(List<AccountInfo> accounts) {
         mAccounts.clear();
-        mAccounts.addAll(accounts);
-        // Update the account header
-        setAccountInfo();
+        // QTI_BEGIN: 2025-09-11 For round watch - Don't show account info.
+        if (!mIsRoundWatch) {
+            mAccounts.addAll(accounts);
+            // Update the account header
+            setAccountInfo();
+        }
+        // QTI_END: 2025-09-11 For round watch - Don't show account info.
     }
 
     private void setupEditorNormally() {
         addKindSectionViews();
 
-        mMoreFields.setVisibility(hasMoreFields() ? View.VISIBLE : View.GONE);
+        // QTI_BEGIN: 2025-09-11 For round watch - Don't show "More fields".
+        if (mIsRoundWatch) {
+            mMoreFields.setVisibility(View.GONE);
+        } else {
+            mMoreFields.setVisibility(hasMoreFields() ? View.VISIBLE : View.GONE);
+        }
+        // QTI_END: 2025-09-11 For round watch - Don't show "More fields".
+
         addLegacyKindSectionViews();
         if (mIsExpanded) showAllFields();
     }
@@ -880,6 +914,12 @@ public class RawContactEditorView extends LinearLayout implements View.OnClickLi
         }
         mPhotoView.setReadOnly(false);
         mPhotoValuesDelta = superPrimaryDelta;
+
+        // QTI_BEGIN: 2025-09-11 For round watch - Don't show Photo view.
+        if (mIsRoundWatch) {
+            mPhotoView.setVisibility(GONE);
+        }
+        // QTI_END: 2025-09-11 For round watch - Don't show Photo view.
     }
 
     private void addKindSectionViews() {

@@ -35,7 +35,7 @@ android_app {
         "com.google.android.material_material",
         "androidx.transition_transition",
         "androidx.legacy_legacy-support-v13",
-        "androidx.appcompat_appcompat",
+        "androidx.qti.appcompat",
         "androidx.cardview_cardview",
         "androidx.recyclerview_recyclerview",
         "androidx.palette_palette",
@@ -44,6 +44,8 @@ android_app {
         "com.android.vcard",
         "guava",
         "libphonenumber",
+        "androidx.lifecycle_lifecycle-livedata-ktx",
+        "androidx.activity_activity-ktx"
     ],
 
     certificate: "shared",

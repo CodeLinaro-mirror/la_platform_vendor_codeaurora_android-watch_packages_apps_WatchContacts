@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.activities;
@@ -61,6 +65,13 @@ import android.widget.Toast;
 import com.android.contacts.AppCompatContactsActivity;
 import com.android.contacts.ContactSaveService;
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Removed support for navgation
+//drawer and FAB for create new contacts. Showing a empty contacts view
+//when there are no contacts.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Removed support for navgation
+//drawer and FAB for create new contacts. Showing a empty contacts view
+//when there are no contacts.
 import com.android.contacts.compat.CompatUtils;
 import com.android.contacts.drawer.DrawerFragment;
 import com.android.contacts.drawer.DrawerFragment.DrawerFragmentListener;
@@ -160,6 +171,10 @@ public class PeopleActivity extends AppCompatContactsActivity implements
     private ContactsView mCurrentView;
 
     private CoordinatorLayout mLayoutRoot;
+
+    //QTI_BEGIN: 2025-09-16 Initialize round watch variable
+    private boolean mIsRoundWatch;
+    //QTI_END: 2025-09-16 Initialize round watch variable
 
     /**
      * Showing a list of Contacts. Also used for showing search results in search mode.
@@ -376,9 +391,31 @@ public class PeopleActivity extends AppCompatContactsActivity implements
 
         // Set up hamburger button.
         mDrawerLayout = (DrawerLayout) findViewById(R.id.drawer_layout);
+
+        //QTI_BEGIN: 2025-09-16 Initialize SystemFeatures to support round watch
+        mIsRoundWatch = SystemFeatures.getInstance().isWatchScreenRound();
+        //QTI_END: 2025-09-16 Initialize SystemFeatures to support round watch
+
+        // QTI_BEGIN: 2025-09-11 For round watch - Navigation drawer should
+        // not be launched when swiping is done from the left side of screen.
+        if (mIsRoundWatch) {
+            mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        }
+        // QTI_END: 2025-09-11 For round watch - Navigation drawer should
+        // not be launched when swiping is done from the left side of screen.
+
         mDrawerFragment = (DrawerFragment) getFragmentManager().findFragmentById(R.id.drawer);
         mToggle = new ContactsActionBarDrawerToggle(this, mDrawerLayout, mToolbar,
                 R.string.navigation_drawer_open, R.string.navigation_drawer_close);
+
+        // QTI_BEGIN: 2025-09-11 For round watch - Navigation drawer icon
+        // is hidden.
+        if (mIsRoundWatch) {
+            mToggle.setDrawerIndicatorEnabled(false);
+        }
+        // QTI_END: 2025-09-11 For round watch - Navigation drawer icon
+        // is hidden.
+
         mDrawerLayout.setDrawerListener(mToggle);
         // Set fallback handler for when drawer is disabled.
         mToggle.setToolbarNavigationClickListener(new View.OnClickListener() {
@@ -664,7 +701,14 @@ public class PeopleActivity extends AppCompatContactsActivity implements
     }
 
     private void initializeFabVisibility() {
-        mFloatingActionButtonContainer.setVisibility(shouldHideFab() ? View.GONE : View.VISIBLE);
+        // QTI_BEGIN: 2025-09-11 For round watch - FAB is removed.
+        if (mIsRoundWatch) {
+            mFloatingActionButtonContainer.setVisibility(View.GONE);
+        } else {
+            mFloatingActionButtonContainer.setVisibility(shouldHideFab() ? View.GONE : View.VISIBLE);
+        }
+        // QTI_END: 2025-09-11 For round watch - FAB is removed.
+
         mFloatingActionButtonController.resetIn();
         wasLastFabAnimationScaleIn = !shouldHideFab();
     }
@@ -683,11 +727,24 @@ public class PeopleActivity extends AppCompatContactsActivity implements
                 || isInSecondLevel()) {
             return true;
         }
+
+        // QTI_BEGIN: 2025-09-11 For round watch - FAB container is hidden.
+        if (mIsRoundWatch) {
+            return true;
+        }
+        // QTI_END: 2025-09-11 For round watch - FAB container is hidden.
+
         return isListFragmentInSearchMode()
                 || isListFragmentInSelectionMode();
     }
 
     public void showFabWithAnimation(boolean showFab) {
+        // QTI_BEGIN: 2025-09-11 For round watch - FAB will never be shown.
+        if (mIsRoundWatch) {
+            showFab = false;
+        }
+        // QTI_END: 2025-09-11 For round watch - FAB will never be shown.
+
         if (mFloatingActionButtonContainer == null) {
             return;
         }
@@ -733,15 +790,23 @@ public class PeopleActivity extends AppCompatContactsActivity implements
                 mContactsListFragment.setEnabled(true);
             }
         } else {
-            // Setting up the page so that the user can still use the app
-            // even without an account.
-            if (mContactsListFragment != null) {
-                mContactsListFragment.setEnabled(false);
+            // QTI_BEGIN: 2025-09-11 For round watch - we won't show this
+            // fragment when the contacts list is empty rather we will
+            // show the emptyHomeView of DefaultContactBrowseListFragment.
+            if (!mIsRoundWatch) {
+                // Setting up the page so that the user can still use the app
+                // even without an account.
+                if (mContactsListFragment != null) {
+                    mContactsListFragment.setEnabled(false);
+                }
+                final ContactsUnavailableFragment fragment = new ContactsUnavailableFragment();
+                transaction.hide(mContactsListFragment);
+                transaction.replace(R.id.contacts_unavailable_container, fragment, TAG_UNAVAILABLE);
+                fragment.updateStatus(mProviderStatus);
             }
-            final ContactsUnavailableFragment fragment = new ContactsUnavailableFragment();
-            transaction.hide(mContactsListFragment);
-            transaction.replace(R.id.contacts_unavailable_container, fragment, TAG_UNAVAILABLE);
-            fragment.updateStatus(mProviderStatus);
+            // QTI_END: 2025-09-11 For round watch - we won't show this
+            // fragment when the contacts list is empty rather we will
+            // show the emptyHomeView of DefaultContactBrowseListFragment.
         }
         if (!transaction.isEmpty()) {
             transaction.commitAllowingStateLoss();
@@ -1084,9 +1149,18 @@ public class PeopleActivity extends AppCompatContactsActivity implements
     }
 
     public void setDrawerLockMode(boolean enabled) {
+        // QTI_BEGIN: 2025-09-11 For round watch - No sliding support to
+        // open navigation drawer.
+
         // Prevent drawer from being opened by sliding from the start of screen.
-        mDrawerLayout.setDrawerLockMode(enabled ? DrawerLayout.LOCK_MODE_UNLOCKED
+        if (mIsRoundWatch) {
+            mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        } else {
+            mDrawerLayout.setDrawerLockMode(enabled ? DrawerLayout.LOCK_MODE_UNLOCKED
                 : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        }
+        // QTI_END: 2025-09-11 For round watch - No sliding support to
+        // open navigation drawer.
 
         // Order of these statements matter.
         // Display back button and disable drawer indicator.

@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.interactions;
@@ -39,6 +43,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Removed option to export contacts by using DocumentsUI.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Removed option to export contacts by using DocumentsUI.
 import com.android.contacts.util.ImplicitIntentsUtil;
 import com.android.contacts.vcard.ExportVCardActivity;
 import com.android.contacts.model.SimCard;
@@ -108,7 +115,14 @@ public class ExportDialogFragment extends DialogFragment {
             }
         };
 
-        if (res.getBoolean(R.bool.config_allow_export)) {
+        if (
+            // QTI_BEGIN: 2025-09-11 For round watch - Removed option to export contacts by using
+            // DocumentsUI.
+            !SystemFeatures.getInstance().isWatchScreenRound() &&
+            // QTI_END: 2025-09-11 For round watch - Removed option to export contacts by using
+            // DocumentsUI.
+            res.getBoolean(R.bool.config_allow_export)
+        ) {
                 adapter.add(new AdapterEntry(getString(R.string.export_to_vcf_file),
                         R.string.export_to_vcf_file));
         }

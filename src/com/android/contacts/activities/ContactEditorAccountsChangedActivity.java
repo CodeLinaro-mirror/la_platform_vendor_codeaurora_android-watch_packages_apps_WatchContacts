@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.activities;
@@ -31,6 +35,9 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Removed "Add account" option.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Removed "Add account" option.
 import com.android.contacts.editor.ContactEditorUtils;
 import com.android.contacts.model.AccountTypeManager;
 import com.android.contacts.model.account.AccountInfo;
@@ -171,6 +178,17 @@ public class ContactEditorAccountsChangedActivity extends Activity
                 }
             });
         } else {
+            // QTI_BEGIN: 2025-09-11 : For round watch - When there are
+            // no contacts and Contacts app is launched for the
+            // 1st time, "Add account" option should not be shown.
+            if (SystemFeatures.getInstance().isWatchScreenRound()) {
+                saveAccountAndReturnResult(AccountWithDataSet.getNullAccount());
+                finish();
+            }
+            // QTI_END: 2025-09-11 : For round watch - When there are
+            // no contacts and Contacts app is launched for the
+            // 1st time, "Add account" option should not be shown.
+
             // If the user has 0 writable accounts, we will just show the user a message with 2
             // possible action buttons.
             view = View.inflate(this,

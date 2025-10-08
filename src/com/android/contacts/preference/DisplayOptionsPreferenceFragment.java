@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.preference;
@@ -50,6 +54,11 @@ import android.widget.FrameLayout;
 import com.android.contacts.ContactsUtils;
 import com.android.contacts.R;
 import com.android.contacts.SimImportService;
+// QTI_BEGIN: 2025-09-11 For round watch - Removing ACCOUNTS,DISPLAY_ORDER, DEFAULT_ACCOUNT,
+// CUSTOM_CONTACTS_FILTER, SORT_ORDER, PHONETIC_NAME_DISPLAY from settings.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Removing ACCOUNTS,DISPLAY_ORDER, DEFAULT_ACCOUNT,
+// CUSTOM_CONTACTS_FILTER, SORT_ORDER, PHONETIC_NAME_DISPLAY from settings.
 import com.android.contacts.compat.TelecomManagerUtil;
 import com.android.contacts.compat.TelephonyManagerCompat;
 import com.android.contacts.interactions.ExportDialogFragment;
@@ -224,10 +233,14 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
         mMyInfoPreference = findPreference(KEY_MY_INFO);
 
         final Preference accountsPreference = findPreference(KEY_ACCOUNTS);
-        accountsPreference.setOnPreferenceClickListener(this);
+        if(accountsPreference != null) {
+            accountsPreference.setOnPreferenceClickListener(this);
+        }
 
         final Preference importPreference = findPreference(KEY_IMPORT);
-        importPreference.setOnPreferenceClickListener(this);
+        if(importPreference != null) {
+            importPreference.setOnPreferenceClickListener(this);
+        }
 
         final Preference exportPreference = findPreference(KEY_EXPORT);
         if (exportPreference != null) {
@@ -309,6 +322,18 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
         if (!mAreContactsAvailable) {
             getPreferenceScreen().removePreference(findPreference(KEY_EXPORT));
         }
+        // QTI_BEGIN: 2025-09-11 For round watch - Removing ACCOUNTS,DISPLAY_ORDER, DEFAULT_ACCOUNT,
+        // CUSTOM_CONTACTS_FILTER, SORT_ORDER, PHONETIC_NAME_DISPLAY from settings.
+        if(SystemFeatures.getInstance().isWatchScreenRound()) {
+            getPreferenceScreen().removePreference(findPreference(KEY_ACCOUNTS));
+            getPreferenceScreen().removePreference(findPreference(KEY_DISPLAY_ORDER));
+            getPreferenceScreen().removePreference(findPreference(KEY_DEFAULT_ACCOUNT));
+            getPreferenceScreen().removePreference(findPreference(KEY_CUSTOM_CONTACTS_FILTER));
+            getPreferenceScreen().removePreference(findPreference(KEY_SORT_ORDER));
+            getPreferenceScreen().removePreference(findPreference(KEY_PHONETIC_NAME_DISPLAY));
+        }
+        // QTI_END: 2025-09-11 For round watch - Removing ACCOUNTS,DISPLAY_ORDER, DEFAULT_ACCOUNT,
+        // CUSTOM_CONTACTS_FILTER, SORT_ORDER, PHONETIC_NAME_DISPLAY from settings..
     }
 
     @Override
@@ -316,7 +341,9 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
         // Hide accounts preferences if no writable accounts exist
         final DefaultAccountPreference preference =
                 (DefaultAccountPreference) findPreference(KEY_DEFAULT_ACCOUNT);
-        preference.setAccounts(accounts);
+        if(preference != null) {
+            preference.setAccounts(accounts);
+        }
     }
 
     @Override

@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.editor;
@@ -45,6 +49,9 @@ import android.widget.LinearLayout;
 
 import com.android.contacts.ContactsUtils;
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Don't show structured name fields.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Don't show structured name fields.
 import com.android.contacts.compat.PhoneNumberUtilsCompat;
 import com.android.contacts.model.RawContactDelta;
 import com.android.contacts.model.ValuesDelta;
@@ -225,7 +232,16 @@ public class TextFieldsEditorView extends LabeledEditorView {
         mExpansionView.setImageDrawable(expandIcon);
         mExpansionView.setContentDescription(collapsed ? mExpandButtonDescription
                 : mCollapseButtonDescription);
-        mExpansionViewContainer.setVisibility(shouldExist ? View.VISIBLE : View.INVISIBLE);
+
+        // QTI_BEGIN: 2025-09-11 For round watch - Don't show structured
+        // name fields like name prefix, suffix etc.
+        if (SystemFeatures.getInstance().isWatchScreenRound()) {
+            mExpansionViewContainer.setVisibility(View.GONE);
+        } else {
+            mExpansionViewContainer.setVisibility(shouldExist ? View.VISIBLE : View.INVISIBLE);
+        }
+        // QTI_END: 2025-09-11 For round watch - Don't show structured
+        // name fields like name prefix, suffix etc
     }
 
     @Override

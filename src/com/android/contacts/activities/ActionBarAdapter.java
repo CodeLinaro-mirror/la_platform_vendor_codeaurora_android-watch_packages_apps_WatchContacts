@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.activities;
@@ -28,6 +32,11 @@ import androidx.appcompat.widget.Toolbar;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+// QTI_BEGIN: 2025-10-10 For round watch - Import statement for Log to
+// tell the caller of setSearchMode API that this is not supported.
+import android.util.Log;
+// QTI_END: 2025-10-10 For round watch - Import statement for Log to
+// tell the caller of setSearchMode API that this is not supported.
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -45,6 +54,11 @@ import android.widget.SearchView.OnCloseListener;
 import android.widget.TextView;
 
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-09-11 For round watch - Removed support for Search
+// option and Navigation drawer in CONTACT LIST.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-09-11 For round watch - Removed support for Search
+// option and Navigation drawer in CONTACT LIST.
 import com.android.contacts.activities.ActionBarAdapter.Listener.Action;
 import com.android.contacts.activities.PeopleActivity;
 import com.android.contacts.compat.CompatUtils;
@@ -57,6 +71,8 @@ import java.util.ArrayList;
  * Adapter for the action bar at the top of the Contacts activity.
  */
 public class ActionBarAdapter implements OnCloseListener {
+
+    private static final String TAG = "Contacts";
 
     public interface Listener {
         public abstract class Action {
@@ -107,6 +123,10 @@ public class ActionBarAdapter implements OnCloseListener {
 
     private ValueAnimator mStatusBarAnimator;
 
+    //QTI_BEGIN: 2025-09-16 Initialize round watch variable
+    private boolean mIsRoundWatch;
+    //QTI_END: 2025-09-16 Initialize round watch variable
+
     public ActionBarAdapter(Activity activity, Listener listener, ActionBar actionBar,
             Toolbar toolbar) {
         this(activity, listener, actionBar, toolbar, R.string.hint_findContacts);
@@ -123,6 +143,10 @@ public class ActionBarAdapter implements OnCloseListener {
         mSearchHintResId = searchHintResId;
         mActionBarAnimationDuration =
                 mActivity.getResources().getInteger(R.integer.action_bar_animation_duration);
+
+        //QTI_BEGIN: 2025-09-16 Initialize SystemFeatures to support round watch
+        mIsRoundWatch = SystemFeatures.getInstance().isWatchScreenRound();
+        //QTI_END: 2025-09-16 Initialize SystemFeatures to support round watch
 
         setupSearchAndSelectionViews();
     }
@@ -146,7 +170,13 @@ public class ActionBarAdapter implements OnCloseListener {
         // Setup search bar
         mSearchContainer = inflater.inflate(R.layout.search_bar_expanded, mToolbar,
                 /* attachToRoot = */ false);
-        mSearchContainer.setVisibility(View.VISIBLE);
+        // QTI_BEGIN: 2025-09-11 For round watch - Removed Search container.
+        if (mIsRoundWatch) {
+            mSearchContainer.setVisibility(View.GONE);
+        } else {
+            mSearchContainer.setVisibility(View.VISIBLE);
+        }
+        // QTI_END: 2025-09-11 For round watch - Removed Search container.
         mToolbar.addView(mSearchContainer);
         mSearchContainer.setBackgroundColor(mActivity.getResources().getColor(
                 R.color.searchbox_background_color));
@@ -249,6 +279,13 @@ public class ActionBarAdapter implements OnCloseListener {
      * will not be in search mode.
      */
     public boolean isSearchMode() {
+        // QTI_BEGIN: 2025-09-11 For round watch - Search mode should be
+        // always false.
+        if (mIsRoundWatch) {
+            mSearchMode = false;
+        }
+        // QTI_END: 2025-09-11 For round watch - Search mode should be
+        // always false.
         return mSearchMode;
     }
 
@@ -260,6 +297,14 @@ public class ActionBarAdapter implements OnCloseListener {
     }
 
     public void setSearchMode(boolean flag) {
+        // QTI_BEGIN: 2025-09-11 For round watch - Search mode should be
+        // always false irrespective of what value is passed from caller.
+        if (mIsRoundWatch) {
+            Log.i(TAG, "Search mode is not supported for round watch");
+            flag = false;
+        }
+        // QTI_END: 2025-09-11 For round watch - Search mode should be
+        // always false irrespective of what value is passed from caller.
         if (mSearchMode != flag) {
             mSearchMode = flag;
             update(false /* skipAnimation */);
@@ -335,7 +380,13 @@ public class ActionBarAdapter implements OnCloseListener {
             newFlags |= ActionBar.DISPLAY_SHOW_TITLE;
             mToolbar.setContentInsetsRelative(mMaxToolbarContentInsetStart,
                     mToolbar.getContentInsetEnd());
-            mToolbar.setNavigationIcon(R.drawable.quantum_ic_menu_vd_theme_24);
+            //QTI_BEGIN: 2025-09-11 For round watch - Hiding navigation drawer icon.
+            if (mIsRoundWatch) {
+                mToolbar.setNavigationIcon(null);
+            } else {
+                mToolbar.setNavigationIcon(R.drawable.quantum_ic_menu_vd_theme_24);
+            }
+            //QTI_END: 2025-09-11 For round watch - Hiding navigation drawer icon.
         } else {
             mToolbar.setNavigationIcon(null);
         }

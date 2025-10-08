@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts;
@@ -96,6 +100,12 @@ public class ContactsApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // QTI_BEGIN: 2025-09-11 Fetch and store round flag from Framework
+        // initialize System features if is watch and screen Round.
+        SystemFeatures.getInstance().init(this);
+        // QTI_END: 2025-09-11 Fetch and store round flag from Framework
+        // initialize System features if is watch and screen Round.
 
         if (Log.isLoggable(Constants.PERFORMANCE_TAG, Log.DEBUG)) {
             Log.d(Constants.PERFORMANCE_TAG, "ContactsApplication.onCreate start");

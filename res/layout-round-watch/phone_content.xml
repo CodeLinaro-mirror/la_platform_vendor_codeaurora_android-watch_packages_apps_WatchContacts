@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+    SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/phone_item"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="@dimen/size_2"
+    android:background="@drawable/circular_background_with_ripple">
+
+    <ImageView
+        android:id="@+id/call"
+        android:layout_width="@dimen/size_40"
+        android:layout_height="@dimen/size_40"
+        android:layout_alignParentStart="true"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="@dimen/size_20"
+        android:src="@drawable/quantum_ic_phone_vd_theme_24"
+        app:tint="@color/call_arrow_green" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginHorizontal="@dimen/size_8"
+        android:layout_toStartOf="@id/message"
+        android:layout_toEndOf="@id/call"
+        android:orientation="vertical"
+        android:paddingVertical="@dimen/size_8">
+
+        <TextView
+            android:id="@+id/type"
+            style="@style/ContactPhoneStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/size_4" />
+
+        <TextView
+            android:id="@+id/number"
+            style="@style/ContactPhoneStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/message"
+        android:layout_width="@dimen/size_56"
+        android:layout_height="@dimen/size_40"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:layout_gravity="center_vertical"
+        android:paddingEnd="@dimen/size_16"
+        android:src="@drawable/quantum_ic_message_vd_theme_24"
+        app:tint="@color/message_icon_tint"
+        tools:ignore="RtlSymmetry" />
+
+</RelativeLayout>
