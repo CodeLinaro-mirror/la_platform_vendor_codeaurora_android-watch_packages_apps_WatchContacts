@@ -1103,7 +1103,14 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
         final boolean showLinkContactsOptions = mActionBarAdapter.isSelectionMode()
                 && getSelectedContactIds().size() > 1
                 && getSelectedContactIds().size() <= 9;
-        makeMenuItemVisible(menu, R.id.menu_join, showLinkContactsOptions);
+
+        // QTI_BEGIN: 2025-10-27 For round watch - Don't show "Link" menu
+        if (mIsRoundWatch) {
+            makeMenuItemVisible(menu, R.id.menu_join, false);
+        } else {
+            makeMenuItemVisible(menu, R.id.menu_join, showLinkContactsOptions);
+        }
+        // QTI_END: 2025-10-27 For round watch - Don't show "Link" menu
 
         // Debug options need to be visible even in search mode.
         makeMenuItemVisible(menu, R.id.export_database, mEnableDebugMenuOptions &&

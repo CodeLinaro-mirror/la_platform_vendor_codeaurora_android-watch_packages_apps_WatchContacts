@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 package com.android.contacts.editor;
@@ -46,6 +50,11 @@ import android.widget.TextView;
 
 import com.android.contacts.ContactsUtils;
 import com.android.contacts.R;
+// QTI_BEGIN: 2025-10-29 For round watch - Adding left and bottom padding
+// to the phone number type spinner drop down items.
+import com.android.contacts.SystemFeatures;
+// QTI_END: 2025-10-29 For round watch - Adding left and bottom padding
+// to the phone number type spinner drop down items.
 import com.android.contacts.model.RawContactDelta;
 import com.android.contacts.model.RawContactModifier;
 import com.android.contacts.model.ValuesDelta;
@@ -91,6 +100,10 @@ public abstract class LabeledEditorView extends LinearLayout implements Editor, 
     protected int mMinLineItemHeight;
     private int mSelectedLabelIndex;
 
+    //QTI_BEGIN: 2025-10-29 Initialize round watch variable
+    private boolean mIsRoundWatch;
+    //QTI_END: 2025-10-29 Initialize round watch variable
+
     /**
      * A marker in the spinner adapter of the currently selected custom type.
      */
@@ -131,6 +144,10 @@ public abstract class LabeledEditorView extends LinearLayout implements Editor, 
     private void init(Context context) {
         mMinLineItemHeight = context.getResources().getDimensionPixelSize(
                 R.dimen.editor_min_line_item_height);
+
+        //QTI_BEGIN: 2025-10-29 Initialize SystemFeatures to support round watch
+        mIsRoundWatch = SystemFeatures.getInstance().isWatchScreenRound();
+        //QTI_END: 2025-10-29 Initialize SystemFeatures to support round watch
     }
 
     /** {@inheritDoc} */
@@ -636,6 +653,21 @@ public abstract class LabeledEditorView extends LinearLayout implements Editor, 
                     position, convertView, parent, android.R.layout.simple_spinner_dropdown_item);
             dropDownView.setBackground(getContext().getDrawable(R.drawable.drawer_item_background));
             dropDownView.setChecked(position == mSelectedIndex);
+
+            // QTI_BEGIN: 2025-10-29 For round watch - Adding left and
+            // bottom padding to the phone number type spinner drop down
+            // items, so that all the entries are fully visible.
+            if (mIsRoundWatch) {
+                int left = (int) getResources().getDimension(R.dimen.spinner_item_left_padding);
+                int top = dropDownView.getPaddingTop();
+                int right = dropDownView.getPaddingRight();
+                int bottom = (int) getResources().getDimension(R.dimen.spinner_item_bottom_padding);
+
+                dropDownView.setPadding(left, top, right, bottom);
+            }
+            // QTI_END: 2025-10-29 For round watch - Adding left and
+            // bottom padding to the phone number type spinner drop down
+            // items, so that all the entries are fully visible.
             return dropDownView;
         }
 
