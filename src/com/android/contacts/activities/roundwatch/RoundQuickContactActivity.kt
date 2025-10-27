@@ -78,10 +78,13 @@ class RoundQuickContactActivity : AppCompatActivity() {
 
         viewModel.contactDetail.observe(this) { detail ->
             detail?.let {
-                nameTextView.text = buildString {
-                    append(it.firstName)
-                    append(" ")
-                    append(it.familyName)
+                nameTextView.text = when {
+                    it.firstName.isNotEmpty() && it.familyName.isNotEmpty() ->
+                        "${it.firstName} ${it.familyName}"
+                    it.firstName.isNotEmpty() -> it.firstName
+                    it.familyName.isNotEmpty() -> it.familyName
+                    it.phone.isNotEmpty() -> it.phone[0].number
+                    else -> ""
                 }
                 addAllTypePhoneViews(it.phone)
                 startIcon.visibility = if (detail.isStarred) View.VISIBLE else View.GONE

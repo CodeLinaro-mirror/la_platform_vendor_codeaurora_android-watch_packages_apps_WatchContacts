@@ -66,13 +66,13 @@ class ContactsRepository(
                                 it.getColumnIndexOrThrow(
                                     ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME
                                 )
-                            )
+                            ) ?: ""
                         familyName =
                             it.getString(
                                 it.getColumnIndexOrThrow(
                                     ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME
                                 )
-                            )
+                            ) ?: ""
                     }
 
                     ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE -> {
