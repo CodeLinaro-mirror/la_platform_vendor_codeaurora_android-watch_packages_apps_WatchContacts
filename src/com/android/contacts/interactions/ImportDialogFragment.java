@@ -323,7 +323,7 @@ public class ImportDialogFragment extends DialogFragment {
         } else {
             Log.e(TAG, "Failed to Import from VCard");
             Toast.makeText(getContext(),
-                    getString(R.string.import_failed_message),
+                    getString(R.string.import_file_not_found_message),
                     Toast.LENGTH_SHORT).show();
         }
     }

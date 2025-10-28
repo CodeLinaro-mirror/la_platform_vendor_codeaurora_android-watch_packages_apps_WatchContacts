@@ -13,5 +13,6 @@
     <string name="share_contacts">Export to .vcf</string>
     <string name="import_from_vcf_file">/storage/emulated/0/Android/data/com.android.contacts/files/phone_contacts.vcf</string>
     <string name="import_failed_message">Failed to Import Contacts</string>
+    <string name="import_file_not_found_message">File Not Found</string>
 
 </resources>
