@@ -27,4 +27,8 @@
     <!-- Text size dimensions -->
     <dimen name="text_size_20">20sp</dimen>
     <dimen name="text_size_44">44sp</dimen>
+
+    <!-- Phone number types spinner items dimensions -->
+    <dimen name="spinner_item_left_padding">32dp</dimen>
+    <dimen name="spinner_item_bottom_padding">30dp</dimen>
 </resources>

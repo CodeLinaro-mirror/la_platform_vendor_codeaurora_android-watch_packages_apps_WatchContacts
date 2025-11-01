@@ -413,7 +413,8 @@
         <activity
             android:name=".activities.ContactEditorActivity"
             android:exported="true"
-            android:theme="@style/EditorActivityTheme">
+            android:theme="@style/EditorActivityTheme"
+            android:windowSoftInputMode="adjustPan">
 
             <intent-filter>
                 <action android:name="android.intent.action.INSERT"/>
