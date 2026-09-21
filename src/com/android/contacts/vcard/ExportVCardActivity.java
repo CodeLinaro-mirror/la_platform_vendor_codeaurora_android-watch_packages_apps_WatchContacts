@@ -80,7 +80,7 @@ public class ExportVCardActivity extends Activity implements ServiceConnection,
             return;
         }
 
-        if (!hasExportIntentHandler()) {
+        if (!(this instanceof ShareVCardActivity) && !hasExportIntentHandler()) {
             Log.e(LOG_TAG, "Couldn't find export intent handler");
             showErrorDialog();
             return;
