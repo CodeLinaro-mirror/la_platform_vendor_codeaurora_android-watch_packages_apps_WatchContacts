@@ -278,11 +278,7 @@ public class ImportDialogFragment extends DialogFragment {
                     R.string.import_from_vcf_file));
         }
         if (!ImplicitIntentsUtil.checkIntentIfExists(getActivity(),
-                ImplicitIntentsUtil.getIntentForSimContactsManagement())
-                // QTI_BEGIN: 2025-09-11 For round watch- Removed option to import contacts from SIM
-                && !SystemFeatures.getInstance().isWatchScreenRound()
-                // QTI_END: 2025-09-11 For round watch- Removed option to import contacts from SIM
-            ) {
+                ImplicitIntentsUtil.getIntentForSimContactsManagement())) {
             final List<SimCard> sims = mSimDao.getSimCards();
 
             if (sims.size() == 1) {
