@@ -10,10 +10,16 @@ data class ContactDetail(
     val firstName: String,
     val familyName: String,
     val phone: List<Phone>,
+    val email: List<EmailAddress>,
     val isStarred: Boolean
 )
 
 data class Phone(
     val type: String,
     val number: String
+)
+
+data class EmailAddress(
+    val type: String,
+    val address: String
 )
