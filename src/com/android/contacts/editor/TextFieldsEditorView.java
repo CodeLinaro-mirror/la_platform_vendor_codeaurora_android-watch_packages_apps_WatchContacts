@@ -27,9 +27,11 @@ import android.os.Parcel;
 import android.os.Parcelable;
 import android.provider.ContactsContract;
 import android.provider.ContactsContract.CommonDataKinds.Im;
+import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.provider.ContactsContract.CommonDataKinds.SipAddress;
 import android.provider.ContactsContract.CommonDataKinds.StructuredName;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.text.Spannable;
 import android.text.Spanned;
@@ -67,6 +69,7 @@ import com.android.contacts.ClipboardUtils;
  */
 public class TextFieldsEditorView extends LabeledEditorView {
     private static final String TAG = TextFieldsEditorView.class.getSimpleName();
+    private static final int MAX_PHONE_NUMBER_DIGITS = 40;
     private EditText[] mFieldEditTexts = null;
     private ViewGroup mFields = null;
     protected View mExpansionViewContainer;
@@ -83,6 +86,28 @@ public class TextFieldsEditorView extends LabeledEditorView {
     private String mFixedPhonetic = "";
     private String mFixedDisplayName = "";
     private boolean needInputInitialize;
+
+    private final InputFilter mPhoneNumberFilter = (source, start, end, dest, dstart, dend) -> {
+        int digits = 0;
+        // Count only the digits that will remain after replacing the selection.
+        for (int index = 0; index < dest.length();) {
+            final int codePoint = Character.codePointAt(dest, index);
+            if ((index < dstart || index >= dend) && Character.isDigit(codePoint)) {
+                digits++;
+            }
+            index += Character.charCount(codePoint);
+        }
+        final CharSequence replacement = source.subSequence(start, end);
+        for (int index = 0; index < replacement.length();) {
+            final int codePoint = Character.codePointAt(replacement, index);
+            if (Character.isDigit(codePoint) && ++digits > MAX_PHONE_NUMBER_DIGITS) {
+                // Subsequence retains spans and ends at a complete Unicode code point.
+                return replacement.subSequence(0, index);
+            }
+            index += Character.charCount(codePoint);
+        }
+        return null;
+    };
 
     private final OnLongClickListener mOnLongClickListener =
         v -> {
@@ -359,6 +384,10 @@ public class TextFieldsEditorView extends LabeledEditorView {
                 fieldView.setText(PhoneNumberUtilsCompat.createTtsSpannable(value));
             } else {
                 fieldView.setText(value);
+            }
+
+            if (Phone.CONTENT_ITEM_TYPE.equals(kind.mimeType) && Phone.NUMBER.equals(column)) {
+                fieldView.setFilters(new InputFilter[] {mPhoneNumberFilter});
             }
 
             // Show the delete button if we have a non-empty value
