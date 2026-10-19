@@ -36,6 +36,7 @@ import com.android.contacts.activities.RequestPermissionsActivity
 import com.android.contacts.editor.EditorIntents
 import com.android.contacts.interactions.ContactDeletionInteraction
 import com.android.contacts.model.ContactDetailViewModel
+import com.android.contacts.model.EmailAddress
 import com.android.contacts.model.Phone
 import com.android.contacts.util.ImplicitIntentsUtil
 import java.util.Locale
@@ -45,6 +46,7 @@ class RoundQuickContactActivity : AppCompatActivity() {
     private lateinit var viewModel: ContactDetailViewModel
     private lateinit var editActivityLauncher: ActivityResultLauncher<Intent>
     private lateinit var phoneLayout: LinearLayout
+    private lateinit var emailLayout: LinearLayout
     private var pendingCallNumber: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,6 +65,7 @@ class RoundQuickContactActivity : AppCompatActivity() {
 
         val nameTextView = findViewById<TextView>(R.id.contact_name)
         phoneLayout = findViewById<LinearLayout>(R.id.content_type_phone_layout)
+        emailLayout = findViewById<LinearLayout>(R.id.content_type_email_layout)
         val startIcon = findViewById<ImageView>(R.id.star_button)
 
         editActivityLauncher =
@@ -84,9 +87,11 @@ class RoundQuickContactActivity : AppCompatActivity() {
                     it.firstName.isNotEmpty() -> it.firstName
                     it.familyName.isNotEmpty() -> it.familyName
                     it.phone.isNotEmpty() -> it.phone[0].number
+                    it.email.isNotEmpty() -> it.email[0].address
                     else -> ""
                 }
                 addAllTypePhoneViews(it.phone)
+                addAllTypeEmailViews(it.email)
                 startIcon.visibility = if (detail.isStarred) View.VISIBLE else View.GONE
                 adjustLayoutForNameView(nameTextView, startIcon)
                 invalidateOptionsMenu()
@@ -169,6 +174,16 @@ class RoundQuickContactActivity : AppCompatActivity() {
         }
 
         phoneLayout.addView(contentView)
+    }
+
+    private fun addAllTypeEmailViews(emails: List<EmailAddress>) {
+        emailLayout.removeAllViews()
+        emails.forEach {
+            val contentView = layoutInflater.inflate(R.layout.email_content, emailLayout, false)
+            contentView.findViewById<TextView>(R.id.address).text = it.address
+            contentView.findViewById<TextView>(R.id.type).text = it.type
+            emailLayout.addView(contentView)
+        }
     }
 
     private fun startEditActivityForResult() {

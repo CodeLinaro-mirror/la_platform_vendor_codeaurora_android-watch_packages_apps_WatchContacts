@@ -49,6 +49,13 @@
             android:id="@+id/content_type_phone_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/size_18" />
+
+        <LinearLayout
+            android:id="@+id/content_type_email_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/size_160"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/size_18" />

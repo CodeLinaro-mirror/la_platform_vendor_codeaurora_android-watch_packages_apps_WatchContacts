@@ -26,10 +26,12 @@ class ContactsRepository(
         ContactsContract.Contacts.STARRED
     )
     val detailSelection =
-        "${ContactsContract.Data.MIMETYPE} = ? OR ${ContactsContract.Data.MIMETYPE} = ?"
+        "${ContactsContract.Data.MIMETYPE} = ? OR ${ContactsContract.Data.MIMETYPE} = ? " +
+                "OR ${ContactsContract.Data.MIMETYPE} = ?"
     val detailSelectionArgs = arrayOf(
         ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE,
-        ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE
+        ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE,
+        ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE
     )
 
     fun getContactDetail(lookupUri: Uri?): ContactDetail? {
@@ -54,6 +56,7 @@ class ContactsRepository(
             var firstName = ""
             var familyName = ""
             val phoneContent = mutableListOf<Phone>()
+            val emailContent = mutableListOf<EmailAddress>()
             it.moveToPosition(-1)
             while (it.moveToNext()) {
                 val mimeType =
@@ -102,10 +105,40 @@ class ContactsRepository(
                             phoneContent.add(Phone(typeLabel, number))
                         }
                     }
+
+                    ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE -> {
+                        val address =
+                            it.getString(
+                                it.getColumnIndexOrThrow(
+                                    ContactsContract.CommonDataKinds.Email.ADDRESS
+                                )
+                            )
+                        val type =
+                            it.getInt(
+                                it.getColumnIndexOrThrow(
+                                    ContactsContract.CommonDataKinds.Email.TYPE
+                                )
+                            )
+                        val label =
+                            it.getString(
+                                it.getColumnIndexOrThrow(
+                                    ContactsContract.CommonDataKinds.Email.LABEL
+                                )
+                            )
+
+                        if (!address.isNullOrEmpty()) {
+                            val typeLabel = ContactsContract.CommonDataKinds.Email.getTypeLabel(
+                                context.resources, type, label
+                            ).toString()
+                            emailContent.add(EmailAddress(typeLabel, address))
+                        }
+                    }
                 }
             }
 
-            return ContactDetail(id, lookupKey, firstName, familyName, phoneContent, isStarred)
+            return ContactDetail(
+                id, lookupKey, firstName, familyName, phoneContent, emailContent, isStarred
+            )
         }
     }
 

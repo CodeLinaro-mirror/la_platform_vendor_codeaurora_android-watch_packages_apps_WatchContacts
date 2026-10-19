@@ -22,11 +22,6 @@ package com.android.contacts.editor;
 
 import android.content.Context;
 import android.database.Cursor;
-// QTI_BEGIN: 2025-09-11 For round watch - Import statement to remove email
-// support.
-import android.provider.ContactsContract.CommonDataKinds.Email;
-// QTI_END: 2025-09-11 For round watch - Import statement to remove email
-// support.
 import android.provider.ContactsContract.CommonDataKinds.Event;
 import android.provider.ContactsContract.CommonDataKinds.GroupMembership;
 import android.provider.ContactsContract.CommonDataKinds.Nickname;
@@ -40,11 +35,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.android.contacts.R;
-// QTI_BEGIN: 2025-09-11 For round watch - Removed support for email,
-// phonetic name & group editor.
+// QTI_BEGIN: 2025-09-11 For round watch - Removed support for phonetic name
+// and group editor.
 import com.android.contacts.SystemFeatures;
-// QTI_END: 2025-09-11 For round watch - Removed support for email,
-// phonetic name & group editor.
+// QTI_END: 2025-09-11 For round watch - Removed support for phonetic name
+// and group editor.
 import com.android.contacts.model.RawContactDelta;
 import com.android.contacts.model.RawContactModifier;
 import com.android.contacts.model.ValuesDelta;
@@ -506,13 +501,6 @@ public class KindSectionView extends LinearLayout {
                 mKindSectionData.getMimeType());
         final boolean isGroupKindSection = GroupMembership.CONTENT_ITEM_TYPE.equals(
                 mKindSectionData.getMimeType());
-        // QTI_BEGIN: 2025-09-11 For round watch - Check whether the mime
-        // type is Email. We will use this flag to remove the email field.
-        final boolean isEmailKindSection = Email.CONTENT_ITEM_TYPE.equals(
-                mKindSectionData.getMimeType());
-        // QTI_END: 2025-09-11 For round watch - Check whether the mime
-        // type is Email.
-
         if (isNameKindSection) {
             // The name kind section is always visible
             setVisibility(VISIBLE);
@@ -546,18 +534,8 @@ public class KindSectionView extends LinearLayout {
                 return;
             }
 
-            // QTI_BEGIN: 2025-09-11 For round watch - Don't show email
-            // field.
-            if (mIsRoundWatch && isEmailKindSection) {
-                findViewById(R.id.kind_icon).setVisibility(View.GONE);
-                setVisibility(GONE);
-            } else {
-                setVisibility(VISIBLE);
-
-                updateEmptyNonNameEditors(shouldAnimate);
-            }
-            // QTI_END: 2025-09-11 For round watch - Don't show email
-            // field.
+            setVisibility(VISIBLE);
+            updateEmptyNonNameEditors(shouldAnimate);
         }
     }
 
