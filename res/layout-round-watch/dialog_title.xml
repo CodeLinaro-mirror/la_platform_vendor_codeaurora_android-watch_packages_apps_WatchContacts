@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+    SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+<!--
+Base file: packages/apps/Contacts/res/layout/dialog_title.xml
+-->
+
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="18dp"
+    android:paddingBottom="8dp"
+    android:paddingStart="48dp"
+    android:paddingEnd="48dp"
+    android:textSize="20sp"
+    android:textColor="@color/contacts_text_color"
+    android:gravity="center"
+    android:textAlignment="center"
+    android:fontFamily="sans-serif-medium"
+    android:ellipsize="end"
+/>
